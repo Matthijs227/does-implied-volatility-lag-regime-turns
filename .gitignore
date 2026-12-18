@@ -1,0 +1,6 @@
+# WRDS / OptionMetrics / CRSP / Compustat data may not be redistributed: never commit data
+data/
+sealed/
+*.parquet
+*.csv
+__pycache__/
