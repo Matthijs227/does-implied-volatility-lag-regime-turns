@@ -158,23 +158,26 @@ Version 2 (amendments in the code header, written before any version-2 data) add
 
 ## Reproduce
 
-**The code and data scripts are being cleaned up and will be added here shortly**; the steps below describe that release.
-
-Needs a WRDS account with OptionMetrics, CRSP and Compustat. Data cannot be redistributed, so none is included.
+Needs a WRDS account with OptionMetrics, CRSP, Compustat and the JKP global factor data (for the stock universe). Data cannot be redistributed, so none is included. The regime inputs are public and downloaded by step 3.
 
 ```
 pip install -r requirements.txt
 set WRDS_USERNAME=your_username
-python data_prep/1_pull_options_stocks_earnings.py
-python data_prep/2_p_stress.py
+# put the JKP USA download at data/jkp_usa.parquet (columns listed in data_prep/1_prep_panel.py)
+python data_prep/1_prep_panel.py
+python data_prep/2_pull_options_stocks_earnings.py
+python data_prep/3_regime_inputs.py
+python data_prep/4_p_stress.py
 python vol_test.py
-python data_prep/3_pull_daily_quotes.py
+python data_prep/5_pull_daily_quotes.py
 python daily_risk.py
 python zero_cost_check.py
 ```
 
-`vol_test.py` runs the forecast, the legs, the hedging, the tests, the monthly risk and the earnings windows. It saves the legs, so the daily quote pull comes after it.
+`vol_test.py` runs the forecast, the legs, the hedging, the tests, the monthly risk and the earnings windows (about 2 minutes). It saves the legs it used, so the daily quote pull (step 5) comes after it. The option pull in step 2 takes a few hours and can be restarted. Steps 1, 3 and 4 are the same as in the regime study; hmmlearn prints "Model is not converging" on a few yearly refits, which does not change the result. Public data can be revised after the fact, so a fresh download of the regime inputs may move p(stress) slightly.
+
+Checked before release: on the original data the scripts reproduce every number above exactly (the window table, the daily paths and the contracts are identical, and each window's daily P&L adds up to its total within 1e-13), and test pulls of one month of option chains, one year of stock data, the earnings dates and one entry of daily quotes match the original files.
 
 ## Credits
 
-Research question, hypothesis, pre-registration and analysis code (`vol_test.py`, `daily_risk.py`): Matthijs Kok. The data scripts in `data_prep/` and `zero_cost_check.py` were written with AI assistance, as was the tidying of comments and print layout. No data is redistributed (WRDS licence).
+Research question, hypothesis, pre-registration and analysis code (`vol_test.py`, `daily_risk.py`, `risk_tools.py`): Matthijs Kok. The data scripts in `data_prep/` and `zero_cost_check.py` were written with AI assistance, as was the tidying of comments and print layout in the analysis code. No data is redistributed (WRDS licence).
